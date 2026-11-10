@@ -6,6 +6,7 @@ outcome as the mean of what followed them, using only data available at the orig
     uv run python -m src.forecast validate         # the pipeline on iid histories, logged, first
     uv run python -m src.forecast H2               # the four tests and the descriptives, logged
     uv run python -m src.forecast H2-sensitivity   # W, k and distance variations, logged
+    uv run python -m src.forecast random-analogues # exploratory: random past windows, logged
 """
 
 import logging
@@ -230,6 +231,43 @@ def sensitivity() -> dict:
     return out
 
 
+def random_analogues(draws: int = 200, seed: int = 0) -> dict:
+    """Exploratory, added after H2 ran: the same forecast from k random eligible windows instead
+    of the k closest. Separates the noise of averaging k outcomes from information in the shape."""
+    cfg = Config()
+    w = data.weekly()
+    lc = data.log_close(w)
+    n = len(lc)
+    origins = np.arange(int(np.searchsorted(w.index, ORIGIN_START)), n - cfg.h)
+    _, dd = outcomes(lc, cfg.h)
+    y = dd[origins]
+    b0, _ = baselines(dd, trailing_features(lc, cfg.W), origins, cfg.h)
+    shape = np.array([dd[e].mean() for e in select(distances(lc, cfg), origins, cfg, cfg.W)])
+    lb = ((y - b0) ** 2).mean()
+    rng = np.random.default_rng(seed)
+    r2, rho = [], []
+    for _ in range(draws):
+        a = np.empty(len(origins))
+        for i, t in enumerate(origins):
+            eligible = t - cfg.W - (cfg.W - 1) + 1
+            sel = ds.top_k(rng.random(eligible), cfg.k, cfg.W // 2) + cfg.W - 1
+            a[i] = dd[sel].mean()
+        r2.append(1 - ((y - a) ** 2).mean() / lb)
+        rho.append(spearman(a, y))
+    r2, rho = np.array(r2), np.array(rho)
+    shape_r2 = float(1 - ((y - shape) ** 2).mean() / lb)
+    res = {
+        "shape_R2_vs_B0": shape_r2,
+        "shape_spearman": spearman(shape, y),
+        "random_R2_mean": float(r2.mean()),
+        "random_R2_p05_p95": [float(np.quantile(r2, 0.05)), float(np.quantile(r2, 0.95))],
+        "random_spearman_p05_p95": [float(np.quantile(rho, 0.05)), float(np.quantile(rho, 0.95))],
+        "share_random_at_or_above_shape": float((r2 >= shape_r2).mean()),
+    }
+    registry.log("exploratory", "H2-random-analogues", cfg.__dict__ | {"draws": draws}, res)
+    return res
+
+
 def replace_reps(cfg: Config, reps: int = 2000) -> Config:
     return Config(**(cfg.__dict__ | {"reps": reps}))
 
@@ -243,6 +281,8 @@ if __name__ == "__main__":
         print(validate())
     elif cmd == ["H2"]:
         print(json.dumps(run(), indent=1, default=str))
+    elif cmd == ["random-analogues"]:
+        print(json.dumps(random_analogues(), indent=1))
     elif cmd == ["H2-sensitivity"]:
         print(json.dumps(sensitivity(), indent=1))
     else:
