@@ -198,9 +198,9 @@ def plot_status(w: pd.DataFrame, res: dict) -> None:
     level = 0.85 * PEAK
     ax.plot([PEAK_WEEK, I2_DEADLINE], [level, level], color=plots.INK_2, linewidth=0.8)
     ax.annotate(
-        f"I2: no close 15 % below the peak (~{level:,.0f}) by {I2_DEADLINE.date()} invalidates",
+        f"I2: a close ≤ ~{level:,.0f}\nneeded by {I2_DEADLINE.date()}",
         (PEAK_WEEK, level),
-        xytext=(0, -12),
+        xytext=(0, -24),
         textcoords="offset points",
         color=plots.INK_2,
         fontsize=8,
