@@ -50,10 +50,14 @@ def profile(dist: np.ndarray, exclusion: int) -> tuple[np.ndarray, np.ndarray]:
     """Nearest-neighbour distance of every window to any window at least `exclusion` positions
     away, and that neighbour's index: a non-normalised matrix profile."""
     n = len(dist)
-    i = np.arange(n)
-    masked = np.where(np.abs(i[:, None] - i[None, :]) < exclusion, np.inf, dist)
-    nn = masked.argmin(axis=1)
-    return masked[i, nn], nn
+    value, nn = np.empty(n), np.empty(n, dtype=int)
+    cols = np.arange(n)
+    for lo in range(0, n, 256):  # row blocks keep the temporaries small
+        rows = np.arange(lo, min(lo + 256, n))
+        block = np.where(np.abs(rows[:, None] - cols[None, :]) < exclusion, np.inf, dist[rows])
+        nn[rows] = block.argmin(axis=1)
+        value[rows] = block[np.arange(len(rows)), nn[rows]]
+    return value, nn
 
 
 def top_k(dist: np.ndarray, k: int, exclusion: int, eligible: int | None = None) -> np.ndarray:
