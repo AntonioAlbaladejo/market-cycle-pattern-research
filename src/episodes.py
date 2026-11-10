@@ -218,7 +218,7 @@ def validate(histories: int = 500, draws: int = 2000, seed: int = 0) -> dict:
         ep = episodes(detect(np.exp(fake)))
         planted = steps.copy()
         for t in ep["first"]:
-            planted[t : t + 26] -= 0.006  # about -15 % over half a year after the event week
+            planted[t : t + 26] -= 0.01  # about -23 % over half a year, the size of 2000-2001
         fake2 = lc[0] + np.r_[0.0, np.cumsum(planted)]
         res2 = test(fake2, draws=draws, seed=i)
         if res2.get("with_outcome", 0) >= 3:
