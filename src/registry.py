@@ -18,19 +18,29 @@ def _git(*args: str) -> str:
     return subprocess.run(["git", *args], capture_output=True, text=True).stdout.strip()
 
 
+def _state() -> dict:
+    return {
+        "code": _git("rev-parse", "--short", "HEAD"),
+        # the registry itself changes with every run, so it does not make the next one dirty
+        "dirty": bool(
+            _git("status", "--porcelain", "--untracked-files=no", "--", ".", f":!{TRIALS}")
+        ),
+    }
+
+
+# Taken when the run starts: a long run must not be stamped with edits or commits made while it ran.
+STARTED = _state()
+
+
 def log(kind: str, hypothesis: str, config: dict, results: dict | None = None) -> dict:
-    """Append one record, stamped with the code version it ran on."""
+    """Append one record, stamped with the code version the run started on."""
     record = {
         "at": datetime.now(UTC).isoformat(timespec="seconds"),
         "kind": kind,
         "hypothesis": hypothesis,
         "config_hash": hashlib.sha256(json.dumps(config, sort_keys=True).encode()).hexdigest()[:12],
         "config": config,
-        "code": _git("rev-parse", "--short", "HEAD"),
-        # the registry itself changes with every run, so it does not make the next one dirty
-        "dirty": bool(
-            _git("status", "--porcelain", "--untracked-files=no", "--", ".", f":!{TRIALS}")
-        ),
+        **STARTED,
         "results": results or {},
     }
     TRIALS.parent.mkdir(parents=True, exist_ok=True)

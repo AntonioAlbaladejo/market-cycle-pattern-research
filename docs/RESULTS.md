@@ -196,3 +196,8 @@ outlier, not the rule. Each method's historical error is larger than the differe
   discovered, it does not change any conclusion here.
 - **H3 is one observation.** Whatever happens, it says nothing on its own about whether analogues
   predict.
+- **Provenance.** Every run listed above was stamped with the code version and dirty flag at the
+  moment it ended, not when it started (fixed afterwards). Several runs are marked dirty because other
+  modules were edited while they ran (figures, H3 labels, the exploratory diagnostic); the running
+  processes had already loaded their code, so no result is affected. The three H3 checks marked
+  dirty ran with uncommitted changes to figure labels only.
