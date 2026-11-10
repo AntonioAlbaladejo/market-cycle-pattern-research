@@ -6,6 +6,7 @@ price. Its only free parameters were where it was dropped: a lag in weeks and a 
 log units. `reconstruct` recovers both from the data, searching lags around the visual placement.
 
     uv run python -m src.analog reconstruct
+    uv run python -m src.analog status        # H3: forward weeks against the frozen rules, logged
 """
 
 import logging
@@ -14,7 +15,7 @@ import sys
 import numpy as np
 import pandas as pd
 
-from src import data
+from src import data, registry
 from src import distance as ds
 
 log = logging.getLogger(__name__)
@@ -22,6 +23,17 @@ log = logging.getLogger(__name__)
 REF_START = pd.Timestamp("1997-09-12")  # first full week of E-mini trading (launched 9 Sep 1997)
 VISUAL_START = pd.Timestamp("2024-03-15")  # where the overlay's first bar sits, read off the chart
 SEARCH = 26  # weeks either side of the visual lag
+
+# H3, frozen at pre-registration (HYPOTHESES.md §H3); never refit
+LAG = 1384
+OFFSET = 1.667035
+W = 138
+PEAK = 7811.54
+PEAK_WEEK = pd.Timestamp("2026-10-09")
+I1_LEVEL = 1.03 * PEAK
+I2_DRAWDOWN = 0.15
+I2_DEADLINE = pd.Timestamp("2027-10-15")
+HORIZON_END = pd.Timestamp("2029-04-13")
 
 # Turning points of the reference: the extreme weekly close inside each range
 PIVOTS = {
@@ -132,6 +144,78 @@ def plot_overlay(w: pd.DataFrame, lag: int, offset: float, name: str, end: pd.Ti
     plots.save(fig, name)
 
 
+def status(w: pd.DataFrame) -> dict:
+    """H3 outcome on the weekly closes in `w`, which must include forward weeks to say anything."""
+    c = w["close"]
+    fwd = c.loc[data.FREEZE + pd.Timedelta(days=1) : HORIZON_END]
+    path = analogue_path(w, LAG, OFFSET)
+    res: dict = {"forward_weeks": len(fwd), "last_week": str(c.index[-1].date())}
+
+    above = fwd[fwd > I1_LEVEL]
+    i1 = above.index[0] if len(above) else None
+    drawdown = c.loc[PEAK_WEEK:] / c.loc[PEAK_WEEK:].cummax() - 1
+    deep = drawdown.loc[:I2_DEADLINE]
+    hit_i2 = bool((deep <= -I2_DRAWDOWN).any())
+    i2 = I2_DEADLINE if (not hit_i2 and c.index[-1] >= I2_DEADLINE) else None
+
+    events = sorted((t, rule) for t, rule in ((i1, "I1"), (i2, "I2")) if t is not None)
+    if events:
+        res["outcome"] = f"invalidated by {events[0][1]} in the week ending {events[0][0].date()}"
+    elif c.index[-1] >= HORIZON_END:
+        res["outcome"] = "survived"
+    else:
+        res["outcome"] = "not invalidated so far"
+    res["I1_level"] = round(I1_LEVEL, 2)
+    res["highest_forward_close"] = float(fwd.max()) if len(fwd) else None
+    res["deepest_drawdown_from_running_peak"] = float(drawdown.min())
+    res["I2_met"] = hit_i2
+
+    lc = np.log(c)
+    dev = (lc - np.log(path)).dropna()
+    res["deviation_latest"] = float(dev.iloc[-1])
+    hist = lc.loc[: c.index[-1] - pd.Timedelta(weeks=LAG)].iloc[-W:]
+    res["distance_latest_window"] = ds.distance(lc.iloc[-W:].to_numpy(), hist.to_numpy())
+    return res
+
+
+def plot_status(w: pd.DataFrame, res: dict) -> None:
+    from src import plots
+
+    path = analogue_path(w, LAG, OFFSET).loc["2025-01-01":]
+    actual = w["close"].loc["2025-01-01":]
+    fig, ax = plots.figure()
+    ax.plot(path.index, path, color=plots.ORANGE, linewidth=1.6, label="1997-2002, moved (frozen)")
+    ax.plot(actual.index, actual, color=plots.BLUE, linewidth=2.0, label="S&P 500")
+    ax.axhline(I1_LEVEL, color=plots.INK_2, linewidth=0.8, linestyle=(0, (3, 3)))
+    ax.annotate(
+        f"I1: a weekly close above {I1_LEVEL:,.0f} invalidates",
+        (path.index[0], I1_LEVEL),
+        xytext=(0, 4),
+        textcoords="offset points",
+        color=plots.INK_2,
+        fontsize=8,
+    )
+    level = 0.85 * PEAK
+    ax.plot([PEAK_WEEK, I2_DEADLINE], [level, level], color=plots.INK_2, linewidth=0.8)
+    ax.annotate(
+        f"I2: no close 15 % below the peak (~{level:,.0f}) by {I2_DEADLINE.date()} invalidates",
+        (PEAK_WEEK, level),
+        xytext=(0, -12),
+        textcoords="offset points",
+        color=plots.INK_2,
+        fontsize=8,
+    )
+    ax.axvline(data.FREEZE, color=plots.GRID, linewidth=1.0)
+    plots.log_price_axis(ax)
+    plots.title(
+        ax,
+        f"H3, the 1997-2002 analogue: {res['outcome']}",
+        f"Weekly closes to {res['last_week']}. The analogue path is a scenario, not a forecast.",
+    )
+    ax.legend(frameon=False, fontsize=9, labelcolor=plots.INK_2, loc="lower left")
+    plots.save(fig, "h3_status.png")
+
+
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     pd.set_option("display.width", 200)
@@ -146,5 +230,11 @@ if __name__ == "__main__":
         peak = w["close"].loc["2025-04-11":]
         print(f"\nhighest weekly close to the freeze: {peak.max():.2f} on {peak.idxmax().date()}")
         plot_overlay(w, best, table.loc[best, "offset"], "overlay_reconstruction.png", data.FREEZE)
+    elif sys.argv[1:] == ["status"]:
+        w = data.weekly(forward=True)
+        res = status(w)
+        registry.log("forward", "H3", {"snapshot": data.daily().attrs["snapshot"]}, res)
+        plot_status(w, res)
+        print(res)
     else:
-        sys.exit("usage: python -m src.analog reconstruct")
+        sys.exit("usage: python -m src.analog reconstruct | status")
