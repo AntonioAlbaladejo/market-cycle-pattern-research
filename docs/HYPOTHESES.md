@@ -186,3 +186,72 @@ and offset), and the distance of the latest W weeks to the reference.
 **Amendment before registration:** the rule on new highs was first proposed only until the mapped
 September 2000 retest (2027-03-12). It is extended to the whole horizon, because otherwise a fall that
 met I2 followed by new highs in 2028 would invalidate nothing.
+
+---
+
+## H4: a 15-25 % correction followed by a rally of at least 45 % comes before deeper drawdowns
+
+**Status:** pre-registered.
+
+H1 and H2 compared whole paths. The visual overlay, however, rests on a few salient features: a
+correction of about 19 % (1998, 2025), a rally of 57-60 % from its low over 78-81 weeks, and a close
+a few per cent below the high. By full-path distance 1997-2000 is only the third closest analogue,
+but by these features it is the closest. H4 asks whether that state, wherever it has occurred,
+came before deeper drawdowns.
+
+**What had been seen before registration**, beyond §H1-§H3:
+
+- The features of the present and of its ten closest analogues (maximum drawdown inside each
+  window and the week of its low), on 2026-11-10 after H1 and H2 ran.
+- Three illustrative episodes on daily closes, chosen from memory: 1998-2000 (−19.3 %, then +59.6 %
+  in 81 weeks; −26.8 % within 12 months of the March 2000 high), 2011-2013 (−19.4 %, +51.8 % in 85
+  weeks; −5.8 %) and 2022-2024 (−25.4 %, +58.4 % in 91 weeks; −12.1 %). The thresholds below were
+  stated in conversation before that look ("a 15-25 % correction followed by a rally of at least
+  45 % in 60-100 weeks"); the near-high condition is added here.
+- A structural count with no outcome computed (registry, kind `structural`): 6 episodes from the
+  first possible event week (1931-11-27) to the freeze, 5 of them with a 52-week outcome. The
+  present is in the state; its episode starts in the week ending 2026-05-29. A first version of the
+  detector found 2 episodes because it required the low to be the lowest close of the two years
+  before it, which a correction inside a rising market is not; it was fixed before this entry
+  (`73c4ae5`).
+
+**State at week t** (weekly closes C, `src.episodes`):
+
+- the low L is the lowest close between t − 100 and t − 60;
+- the correction runs from P, the highest close of the 104 weeks up to the low, and no close from
+  P up to t is below L; its depth 1 − L/P lies in [0.15, 0.25];
+- the rally max(C from the low to t) / L − 1 is at least 0.45;
+- the close at t is at least 0.90 times that maximum.
+
+Every condition uses closes up to t only. State weeks are grouped into **episodes** by their low:
+lows less than 52 weeks apart belong to the same episode. The **event week** is the first week of
+an episode, the first moment the state could be known.
+
+**Outcomes** from the event week: DD_52 and R_52, as in the common definitions.
+
+**Hypothesis:** the mean DD_52 after event weeks is lower (a deeper drawdown) than after random
+weeks; so is the mean R_52.
+
+- **Null:** 100,000 random sets of n weeks, n being the number of episodes with an outcome, at least
+  52 weeks apart, drawn uniformly from every week that could hold an event and has an outcome
+  (1931-11-27 to 2025-11-07). p = (1 + #{random mean ≤ observed}) / 100,001, one-sided.
+- **Effect:** the observed mean minus the mean over all those weeks, with a 95 % interval from
+  10,000 resamples of the episodes.
+- **Tests (one family, Benjamini-Hochberg at q = 0.05):** H4-dd and H4-ret.
+- **Criterion:** a test is confirmed if it survives the FDR, the effect has the predicted sign, and
+  it keeps that sign when any single episode is dropped. Otherwise, rejected.
+- **Power,** computed before registration from the random sets alone: with 5 episodes, the test
+  finds 80 % of the time a mean DD_52 lower by 0.137 (log units) and a mean R_52 lower by 0.187.
+  Only an effect close to a repeat of 2000-2001 after most episodes would be found. The episode
+  table is reported whatever the result.
+- **Validation, before the run:** 500 histories drawn with replacement from the real weekly
+  returns. Among those with at least three episodes with an outcome, H4-dd must reject in 2-8 % of
+  them at the 5 % level; with a decline of 1 % per week planted for the 26 weeks after every event
+  week (about −23 %, the size of 2000-2001), it must reject in at least 90 %. The detector has a
+  future-invariance test.
+- **Descriptive, no test:** every episode with its low, event week, depth, rally, weeks in the state,
+  and R_h and DD_h for h = 13, 26, 52 and 104; the present episode, which has no outcome yet.
+
+**Sensitivity (logged, descriptive):** depth 10-30 %; rally of at least 40 % and of at least 50 %;
+low 52-104 weeks back; and no condition on the correction (depth 0-100 %), which asks whether the
+correction adds anything to a large rally near its high.
