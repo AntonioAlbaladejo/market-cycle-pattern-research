@@ -64,7 +64,25 @@ that it does not overlap the query.
   it must reject in at least 95 % of 100 cases.
 - **Criterion:** closer than chance if p < 0.05.
 
-**Family:** {H1a, H1b}, Benjamini-Hochberg at q = 0.05. Each part is confirmed or rejected on its own.
+**Status of H1b:** failed its validation before the run (10 November 2026): the null rejected in
+0.8 % of cases and the planted copy in 71 %. Geometric blocks sometimes exceed W weeks and copy the
+best match of the history whole into a synthetic history, which puts a floor under the p-value.
+H1b was never run on real data. It is replaced by H1b.b.
+
+### H1b.b: as H1b, with fixed blocks
+
+- **Synthetic histories:** circular block bootstraps with **fixed blocks of 52 weeks** of the same
+  returns. A window of W = 138 weeks spans at least three blocks, so it can be copied whole only if
+  consecutive blocks are drawn in their original order.
+- Statistic, p-value, validation (500 null cases, 100 planted, B = 200, same pass criteria) and
+  criterion as in H1b.
+- **Calibration before registration,** on synthetic data only (registry, `H1b-calibration`): with
+  fixed blocks of 13, 26 and 52 weeks, 300 null cases and 60 planted ones each, the null rejected in
+  4.7 %, 5.0 % and 4.3 % of cases and the planted copy in 100 %.
+- **Sensitivity (logged, descriptive):** fixed blocks of 13 and 26 weeks.
+
+**Family:** {H1a, H1b.b}, Benjamini-Hochberg at q = 0.05. Each part is confirmed or rejected on its
+own.
 
 ### H1c: the closest analogues and what followed (descriptive, no test)
 
