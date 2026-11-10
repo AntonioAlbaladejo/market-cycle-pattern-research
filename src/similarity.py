@@ -195,13 +195,13 @@ def plot(reps: int = 2000, block: float = 52, seed: int = 0) -> None:
     profile, _ = ds.profile(ds.pairwise(lc, W), W)
     synthetic = best_in_synthetic(q, np.diff(pool), reps, block, seed, "circular")
 
-    fig, axes = plots.plt.subplots(1, 2, figsize=(10, 4.2), dpi=150, sharex=True)
+    fig, axes = plots.plt.subplots(1, 2, figsize=(10, 4.2), dpi=150)
     fig.patch.set_facecolor(plots.SURFACE)
     panels = (
         (axes[0], profile, "Every window's nearest twin", f"{len(profile):,} windows"),
         (axes[1], synthetic, "Present's best twin in synthetic histories", f"{reps:,} histories"),
     )
-    bins = np.linspace(0, max(profile.max(), synthetic.max()) * 1.02, 60)
+    bins = np.linspace(0, 0.12, 61)  # a few hundred windows of the 1930s lie beyond, not shown
     for ax, values, title, count in panels:
         ax.set_facecolor(plots.SURFACE)
         for side in ("top", "right"):
@@ -210,6 +210,7 @@ def plot(reps: int = 2000, block: float = 52, seed: int = 0) -> None:
             ax.spines[side].set_color(plots.GRID)
         ax.tick_params(colors=plots.INK_2, labelsize=8, length=0)
         ax.hist(values, bins=bins, color=plots.BLUE, edgecolor=plots.SURFACE, linewidth=0.6)
+        ax.set_xlim(0, 0.12)
         ax.axvline(d_star, color=plots.ORANGE, linewidth=2)
         share = (values <= d_star).mean()
         ax.annotate(
@@ -221,7 +222,9 @@ def plot(reps: int = 2000, block: float = 52, seed: int = 0) -> None:
             fontsize=8,
             va="top",
         )
-        ax.set_title(f"{title}\n{count}", loc="left", fontsize=10, color=plots.INK)
+        beyond = int((values > 0.12).sum())
+        note = f"; {beyond} beyond 0.12 not shown" if beyond else ""
+        ax.set_title(f"{title}\n{count}{note}", loc="left", fontsize=10, color=plots.INK)
         ax.set_xlabel("shift-only distance (log units)", fontsize=8, color=plots.INK_2)
     plots.save(fig, "h1_distances.png")
 
