@@ -12,5 +12,8 @@ data/
 # Local working notes
 docs/WORKLOG.md
 
+# Weekly reports of the forward test, written by src.weekly
+reports/
+
 # Local tooling
 .claude/settings.local.json

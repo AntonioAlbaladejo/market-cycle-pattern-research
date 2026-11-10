@@ -11,6 +11,7 @@ log units. `reconstruct` recovers both from the data, searching lags around the 
 
 import logging
 import sys
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -178,18 +179,19 @@ def status(w: pd.DataFrame) -> dict:
     return res
 
 
-def plot_status(w: pd.DataFrame, res: dict) -> None:
+def plot_status(w: pd.DataFrame, res: dict, path: str | Path = "h3_status.png") -> None:
     from src import plots
 
-    path = analogue_path(w, LAG, OFFSET).loc["2025-01-01":]
+    analogue = analogue_path(w, LAG, OFFSET).loc["2025-01-01":]
     actual = w["close"].loc["2025-01-01":]
     fig, ax = plots.figure()
-    ax.plot(path.index, path, color=plots.ORANGE, linewidth=1.6, label="1997-2002, moved (frozen)")
+    label = "1997-2002, moved (frozen)"
+    ax.plot(analogue.index, analogue, color=plots.ORANGE, linewidth=1.6, label=label)
     ax.plot(actual.index, actual, color=plots.BLUE, linewidth=2.0, label="S&P 500")
     ax.axhline(I1_LEVEL, color=plots.INK_2, linewidth=0.8, linestyle=(0, (3, 3)))
     ax.annotate(
         f"I1: a weekly close above {I1_LEVEL:,.0f} invalidates",
-        (path.index[0], I1_LEVEL),
+        (analogue.index[0], I1_LEVEL),
         xytext=(0, 4),
         textcoords="offset points",
         color=plots.INK_2,
@@ -213,7 +215,7 @@ def plot_status(w: pd.DataFrame, res: dict) -> None:
         f"Weekly closes to {res['last_week']}. The analogue path is a scenario, not a forecast.",
     )
     ax.legend(frameon=False, fontsize=9, labelcolor=plots.INK_2, loc="lower left")
-    plots.save(fig, "h3_status.png")
+    plots.save(fig, path)
 
 
 if __name__ == "__main__":

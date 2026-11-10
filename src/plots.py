@@ -46,9 +46,10 @@ def title(ax, text: str, subtitle: str = "") -> None:
         ax.text(0, 1.02, subtitle, transform=ax.transAxes, fontsize=9, color=INK_2)
 
 
-def save(fig, name: str) -> Path:
-    FIGURES.mkdir(parents=True, exist_ok=True)
-    path = FIGURES / name
+def save(fig, name: str | Path) -> Path:
+    """Save under docs/figures, or at `name` itself when it is a Path."""
+    path = name if isinstance(name, Path) else FIGURES / name
+    path.parent.mkdir(parents=True, exist_ok=True)
     fig.tight_layout()
     fig.savefig(path, facecolor=fig.get_facecolor())
     plt.close(fig)
