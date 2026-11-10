@@ -46,6 +46,20 @@ def pairwise(series: np.ndarray, w: int) -> np.ndarray:
     return np.sqrt(d2, out=d2)
 
 
+def pairwise_znorm(series: np.ndarray, w: int) -> np.ndarray:
+    """z-normalised distance sqrt(2·(1 − Pearson)) between every pair of windows, which also
+    rescales the price axis; for sensitivity only."""
+    z = sliding_window_view(np.asarray(series, float), w)
+    z = z - z.mean(axis=1, keepdims=True)
+    z = z / np.sqrt((z * z).mean(axis=1, keepdims=True))
+    rho = z @ z.T
+    rho /= w
+    np.clip(rho, -1.0, 1.0, out=rho)
+    rho *= -2.0
+    rho += 2.0
+    return np.sqrt(rho, out=rho)
+
+
 def profile(dist: np.ndarray, exclusion: int) -> tuple[np.ndarray, np.ndarray]:
     """Nearest-neighbour distance of every window to any window at least `exclusion` positions
     away, and that neighbour's index: a non-normalised matrix profile."""

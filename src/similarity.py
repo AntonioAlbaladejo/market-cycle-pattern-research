@@ -134,7 +134,7 @@ def run(
     block: float = 52,
     seed: int = 0,
     label: str = "H1",
-    kind: str = "stationary",
+    kind: str = "circular",
 ) -> dict:
     w = data.weekly()
     lc = data.log_close(w)
@@ -166,7 +166,7 @@ def run(
     }
     if label == "H1":
         p = [res["H1a_pi"], res["H1b_p"]]
-        res["fdr_pass"] = dict(zip(["H1a", "H1b"], stats.fdr(p), strict=True))
+        res["fdr_pass"] = dict(zip(["H1a", "H1b.b"], stats.fdr(p), strict=True))
     registry.log(
         "test",
         label,
@@ -188,7 +188,7 @@ if __name__ == "__main__":
     pd.set_option("display.width", 220)
     cmd = sys.argv[1:]
     if cmd == ["validate"]:
-        print(validate())
+        print(validate(kind="circular", block=52, label="H1b.b"))
     elif cmd[:1] == ["calibrate"]:  # synthetic data only: choose a null that passes validation
         kind, block, cases, planted = cmd[1], float(cmd[2]), int(cmd[3]), int(cmd[4])
         print(cmd, validate(cases, planted, kind=kind, block=block, label="H1b-calibration"))
@@ -199,7 +199,7 @@ if __name__ == "__main__":
         res.pop("synthetic"), res.pop("profile")
         print(res)
     elif cmd == ["H1-blocks"]:
-        for b in (13, 156):
-            print(b, run(block=b, label=f"H1b-block{b}"))
+        for b in (13, 26):
+            print(b, run(block=b, label=f"H1b.b-block{b}"))
     else:
         sys.exit("usage: python -m src.similarity validate | H1 | H1-blocks")
