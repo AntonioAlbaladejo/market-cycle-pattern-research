@@ -183,6 +183,49 @@ def run(
     return res
 
 
+def plot(reps: int = 2000, block: float = 52, seed: int = 0) -> None:
+    """Figures for H1, recomputed with the logged seeds; not a trial."""
+    from src import plots
+
+    w = data.weekly()
+    lc = data.log_close(w)
+    q = lc[-W:]
+    pool = lc[: len(lc) - W]
+    d_star = float(ds.to_query(pool, q).min())
+    profile, _ = ds.profile(ds.pairwise(lc, W), W)
+    synthetic = best_in_synthetic(q, np.diff(pool), reps, block, seed, "circular")
+
+    fig, axes = plots.plt.subplots(1, 2, figsize=(10, 4.2), dpi=150, sharex=True)
+    fig.patch.set_facecolor(plots.SURFACE)
+    panels = (
+        (axes[0], profile, "Every window's nearest twin", f"{len(profile):,} windows"),
+        (axes[1], synthetic, "Present's best twin in synthetic histories", f"{reps:,} histories"),
+    )
+    bins = np.linspace(0, max(profile.max(), synthetic.max()) * 1.02, 60)
+    for ax, values, title, count in panels:
+        ax.set_facecolor(plots.SURFACE)
+        for side in ("top", "right"):
+            ax.spines[side].set_visible(False)
+        for side in ("left", "bottom"):
+            ax.spines[side].set_color(plots.GRID)
+        ax.tick_params(colors=plots.INK_2, labelsize=8, length=0)
+        ax.hist(values, bins=bins, color=plots.BLUE, edgecolor=plots.SURFACE, linewidth=0.6)
+        ax.axvline(d_star, color=plots.ORANGE, linewidth=2)
+        share = (values <= d_star).mean()
+        ax.annotate(
+            f"present: {d_star:.3f}\n{share:.1%} at or below",
+            (d_star, ax.get_ylim()[1] * 0.92),
+            xytext=(6, 0),
+            textcoords="offset points",
+            color=plots.INK,
+            fontsize=8,
+            va="top",
+        )
+        ax.set_title(f"{title}\n{count}", loc="left", fontsize=10, color=plots.INK)
+        ax.set_xlabel("shift-only distance (log units)", fontsize=8, color=plots.INK_2)
+    plots.save(fig, "h1_distances.png")
+
+
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     pd.set_option("display.width", 220)
@@ -198,6 +241,8 @@ if __name__ == "__main__":
             print(res.pop(key).round(4).to_string(), "\n")
         res.pop("synthetic"), res.pop("profile")
         print(res)
+    elif cmd == ["plot"]:
+        plot()
     elif cmd == ["H1-blocks"]:
         for b in (13, 26):
             print(b, run(block=b, label=f"H1b.b-block{b}"))
