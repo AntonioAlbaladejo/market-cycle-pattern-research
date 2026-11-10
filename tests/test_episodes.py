@@ -80,3 +80,12 @@ def test_correction_inside_a_bull_market():
     ev = E.detect(c)
     assert not ev.empty and ev.iloc[0]["low_at"] == 300
     assert ev.iloc[0]["depth"] == pytest.approx(0.20)
+
+
+def test_table_lists_episodes_with_dates():
+    c = _path(0.20, 0.52)
+    w = pd.DataFrame({"close": c}, index=pd.date_range("1990-01-05", periods=len(c), freq="W-FRI"))
+    t = E.table(w)
+    assert len(t) == 1
+    assert t.loc[0, "event"] == w.index[370].date()
+    assert t.loc[0, "depth"] == pytest.approx(-0.20)

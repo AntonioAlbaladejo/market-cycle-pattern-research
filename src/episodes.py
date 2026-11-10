@@ -156,18 +156,18 @@ def table(w: pd.DataFrame, rule: Rule = RULE) -> pd.DataFrame:
     lc = data.log_close(w)
     ep = episodes(detect(np.exp(lc), rule), rule)
     rows = []
-    for _, e in ep.iterrows():
+    for e in ep.itertuples(index=False):
         row = {
-            "low": w.index[e["low_at"]].date(),
-            "event": w.index[e["first"]].date(),
-            "last_week_in_state": w.index[e["last"]].date(),
-            "weeks_in_state": e["weeks"],
-            "depth": -e["depth"],
-            "rally_at_event": e["rally"],
+            "low": w.index[int(e.low_at)].date(),
+            "event": w.index[int(e.first)].date(),
+            "last_week_in_state": w.index[int(e.last)].date(),
+            "weeks_in_state": int(e.weeks),
+            "depth": -float(e.depth),
+            "rally_at_event": float(e.rally),
         }
         for h in (13, 26, 52, 104):
             ret, dd = outcomes(lc, h)
-            row[f"R{h}"], row[f"DD{h}"] = ret[e["first"]], dd[e["first"]]
+            row[f"R{h}"], row[f"DD{h}"] = ret[int(e.first)], dd[int(e.first)]
         rows.append(row)
     return pd.DataFrame(rows)
 
