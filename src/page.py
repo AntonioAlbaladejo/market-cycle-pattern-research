@@ -78,6 +78,17 @@ def export() -> dict:
                 }
             )
 
+    h4 = [r for r in registry.records() if r["hypothesis"] == "H4" and r["kind"] == "test"][-1]
+    h4_sens = {
+        r["hypothesis"].removeprefix("H4-sens-"): {
+            "with_outcome": r["results"]["with_outcome"],
+            "dd": r["results"]["dd"]["mean"],
+            "dd_all": r["results"]["dd"]["unconditional"],
+            "p_dd": r["results"]["dd"]["p"],
+        }
+        for r in registry.records()
+        if r["hypothesis"].startswith("H4-sens-")
+    }
     status = analog.status(wf)
     return {
         "meta": {
@@ -114,6 +125,8 @@ def export() -> dict:
             "table": table,
         },
         "h3": status,
+        "h4": {k: h4["results"][k] for k in ("dd", "ret", "table", "episodes", "with_outcome")}
+        | {"sensitivity": h4_sens},
         "pivots": [
             {"name": name, **_plain(r)}
             for name, r in analog.mapped_pivots(wf, analog.LAG, analog.OFFSET).iterrows()

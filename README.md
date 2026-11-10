@@ -18,7 +18,9 @@ a week of October 2026's. This project asks three separate questions about that 
 ([RESULTS.md](docs/RESULTS.md)). The present's closest twin is 2011-2014, not 1997-2000, and having
 a twin that close is ordinary. Across 3,437 weekly origins since 1960, forecasts from the closest
 past windows lose to an expanding mean and to a regression on volatility and the preceding move.
-Question 3 runs forward: the analogue is not invalidated so far.
+The salient feature, a ~20 % correction followed by a ~50 % rally near its high, has occurred five
+times before with an outcome; one came before a bear market, and next-year drawdowns after it were
+milder than average. Question 3 runs forward: the analogue is not invalidated so far.
 
 There is **no forecast and no recommendation** here. An analogue path is a scenario. A negative
 result is a result, and will be documented as such.

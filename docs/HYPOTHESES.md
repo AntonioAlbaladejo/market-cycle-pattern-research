@@ -191,7 +191,7 @@ met I2 followed by new highs in 2028 would invalidate nothing.
 
 ## H4: a 15-25 % correction followed by a rally of at least 45 % comes before deeper drawdowns
 
-**Status:** pre-registered.
+**Status:** rejected, both tests (10 November 2026; [RESULTS.md](RESULTS.md)).
 
 H1 and H2 compared whole paths. The visual overlay, however, rests on a few salient features: a
 correction of about 19 % (1998, 2025), a rally of 57-60 % from its low over 78-81 weeks, and a close

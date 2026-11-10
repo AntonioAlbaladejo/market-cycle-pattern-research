@@ -16,13 +16,18 @@ percentages; R² is computed on log outcomes.
 | H2.0-ret, analogue vs expanding mean, 52-week return | R² = −0.303, p = 1.00 | **rejected** |
 | H2.1-ret, analogue vs regression, 52-week return | R² = −0.250, p = 0.99 | **rejected** |
 | H3, the 1997-2002 analogue, forward | no forward week has closed yet | **not invalidated so far** |
+| H4-dd, correction then rally, 52-week drawdown | mean −5.9 % vs −9.3 %, p = 0.73 | **rejected** (opposite sign) |
+| H4-ret, correction then rally, 52-week return | mean +5.2 % vs +7.6 %, p = 0.37 | **rejected** |
 
 The resemblance between the present and 1997-2000 is real but **not unusual**: the present has a
 closer twin in 2011-2014, and windows that close to some other window are the norm in this series.
 Across 3,437 weekly origins since 1960, **forecasts from the closest past windows lose to an
 expanding mean and to a regression on volatility and the preceding move**, at every horizon, and
-their rank correlation with what followed is zero. The specific 1997-2002 path remains a scenario
-under a forward test with rules fixed in advance.
+their rank correlation with what followed is zero. The state that makes 1997-2000 look like today,
+a correction of 15-25 % followed by a rally of at least 45 % near its high, has occurred five times
+before with a known outcome; **only one, 1999-2000, came before a bear market, and next-year
+drawdowns after the state were milder than average**. The specific 1997-2002 path remains a
+scenario under a forward test with rules fixed in advance.
 
 ---
 
@@ -160,7 +165,57 @@ outlier, not the rule. Each method's historical error is larger than the differe
 
 ![H3 status](figures/h3_status.png)
 
-`uv run python -m src.data download && uv run python -m src.analog status` updates the check.
+`uv run python -m src.data download && uv run python -m src.analog status` updates the check. The
+weekly job `src.weekly` runs it from cron and writes a dated report.
+
+---
+
+## H4: a 15-25 % correction followed by a rally of at least 45 % comes before deeper drawdowns
+
+**Rejected** (both tests; the effect on drawdowns has the opposite sign to the hypothesis).
+
+The state: a correction of 15-25 % into a low 60-100 weeks back, a rally of at least 45 % since,
+and a close within 10 % of the high. It has occurred six times since 1931; five have a 52-week
+outcome. The event week is the first week each episode could be known. Weekly closes.
+
+| Low | Event week | Correction | Rally at event | Weeks in state | R52 | DD52 | R104 | DD104 |
+|---|---|---|---|---|---|---|---|---|
+| 1949-06-10 | 1950-10-06 | −18.6 % | +45.7 % | 32 | +18.2 % | −3.9 % | +21.8 % | −3.9 % |
+| 1957-12-20 | 1959-04-17 | −20.5 % | +46.7 % | 32 | −2.6 % | −6.4 % | +14.6 % | −7.8 % |
+| 1998-09-04 | 1999-12-31 | −17.9 % | +50.9 % | 31 | −10.1 % | −11.1 % | −21.0 % | −34.3 % |
+| 2011-08-19 | 2013-05-10 | −17.6 % | +45.4 % | 11 | +15.0 % | −2.5 % | +29.5 % | −2.5 % |
+| 2022-10-14 | 2024-03-22 | −24.8 % | +46.1 % | 26 | +8.3 % | −5.1 % | +24.3 % | −5.1 % |
+| 2025-04-04 | 2026-05-29 | −17.0 % | +49.4 % | 24 so far | | | | |
+
+| Test | After event weeks | All eligible weeks | Effect (log) [95 % CI] | p | Detectable |
+|---|---|---|---|---|---|
+| H4-dd, 52-week drawdown | −5.9 % | −9.3 % | +0.038 [+0.006, +0.061] | 0.73 | −0.135 |
+| H4-ret, 52-week return | +5.2 % | +7.6 % | −0.023 [−0.115, +0.065] | 0.37 | −0.186 |
+
+- **Only 1999-2000 led into a bear market.** Even there, the first year from the event week was a
+  −11 % drawdown; the damage came in the second (−34 % within 104 weeks). The other four saw
+  next-year drawdowns of 2.5-6.4 %, below the −9.3 % of an ordinary week.
+- **The return effect is not stable:** dropping 1999-2000 alone flips its sign.
+- **Validation:** across 493 histories without memory, H4-dd rejected 4.1 % of the time at 5 %, and
+  98.2 % with a 2000-2001-sized decline planted after every event week.
+- **Power:** with five episodes, only a drawdown about 13 points deeper on average was detectable.
+  A modest real effect cannot be excluded, but the data lean the other way.
+
+**Sensitivity** (logged, descriptive; 52-week means after event weeks against all eligible weeks):
+
+| Variant | Episodes with outcome | DD52 | p | R52 | p |
+|---|---|---|---|---|---|
+| Correction 10-30 % | 12 | −5.7 % vs −9.3 % | 0.89 | +6.8 % vs +7.6 % | 0.43 |
+| Rally ≥ 40 % | 6 | −3.4 % vs −9.3 % | 0.93 | +8.1 % vs +7.6 % | 0.51 |
+| Rally ≥ 50 % | 5 | −6.0 % vs −9.3 % | 0.72 | +5.0 % vs +7.6 % | 0.36 |
+| Low 52-104 weeks back | 5 | −4.5 % vs −9.3 % | 0.84 | +7.4 % vs +7.7 % | 0.48 |
+| No correction condition | 21 | −7.0 % vs −9.3 % | 0.86 | +6.7 % vs +7.6 % | 0.39 |
+
+Every variant points the same way: after a large rally that is still near its high, the next
+year's drawdown has been milder than average, which fits trend persistence rather than a top.
+
+**Provenance:** the first H4 run stopped while building the episode table, before anything was
+printed or logged; no result was seen. The table was fixed (`090be8b`) and the run repeated.
 
 ---
 
@@ -183,6 +238,10 @@ outlier, not the rule. Each method's historical error is larger than the differe
    4.2 % below the analogue path at the freeze; H3 not invalidated.
 7. **What would invalidate the hypothesis?** A weekly close above 8,045.89 before mid-April 2029, or
    no weekly close 15 % below the running peak by mid-October 2027.
+8. **Does the feature the eye picks up, a ~20 % correction then a ~50 % rally, mean anything?** It
+   has happened five times before with an outcome; one came before a bear market. Next-year
+   drawdowns after it were milder than average, though five episodes cannot rule out a modest
+   effect.
 
 ## Limitations
 
