@@ -15,5 +15,8 @@ docs/WORKLOG.md
 # Weekly reports of the forward test, written by src.weekly
 reports/
 
+# Review page published outside the repository, and its data (src.page)
+page/
+
 # Local tooling
 .claude/settings.local.json

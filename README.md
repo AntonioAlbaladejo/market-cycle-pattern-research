@@ -55,6 +55,16 @@ uv run python -m src.forecast H2             # the four H2 tests and the descrip
 uv run python -m src.analog status           # H3: the forward check, after a new download
 ```
 
+## Weekly forward check
+
+`src.weekly` is safe to run every hour: it does nothing until a Friday close has passed without a
+report, then takes a snapshot, checks the data, evaluates H3, logs the check and writes
+`reports/<week>.md` with its figure. A missed week is caught up on the next run.
+
+```cron
+17 * * * * cd /path/to/market-cycle-pattern-research && /usr/bin/flock -n data/weekly.lock uv run --quiet python -m src.weekly >> data/logs/weekly.log 2>&1
+```
+
 ## License
 
 MIT

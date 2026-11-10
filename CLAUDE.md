@@ -29,7 +29,12 @@ uv run python -m src.forecast H2                      # the four H2 tests, logge
 uv run python -m src.forecast H2-sensitivity          # W, k, distance variants, logged
 uv run python -m src.forecast random-analogues        # exploratory diagnostic, logged
 uv run python -m src.analog status                    # H3 forward check, logged
+uv run python -m src.weekly                           # idempotent weekly job (cron, hourly at :17)
+uv run python -m src.page                             # page/data.json for the review page (local)
 ```
+
+The weekly job is installed in the owner's crontab and writes `reports/` (ignored by git). The
+review page lives in `page/` (ignored by git, not in English) and is published outside the repo.
 
 Heavy jobs run capped, so that a job that grows too large dies alone instead of pushing the system
 into swap:
@@ -50,6 +55,8 @@ systemd-run --user --scope -q -p MemoryMax=3G -p MemorySwapMax=0 \
 | `src/similarity.py` | H1: nearest-twin rarity, synthetic-history null, table of analogues |
 | `src/forecast.py` | H2: walk-forward analogue forecasts, baselines B0 and B1, scoring |
 | `src/stats.py` | Stationary and circular block bootstraps, Benjamini-Hochberg |
+| `src/weekly.py` | Idempotent weekly H3 job for cron: snapshot, checks, status, dated report |
+| `src/page.py` | Exports the data drawn by the review page |
 | `src/plots.py` | Figure style for the docs |
 | `src/registry.py` | Append-only `research/trials.jsonl` |
 | `tests/` | pytest |
