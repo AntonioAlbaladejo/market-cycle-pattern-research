@@ -20,6 +20,15 @@ uv run ruff check . && uv run ruff format --check .   # lint
 uv run python -m src.data download                    # dated raw snapshots: ^GSPC (Yahoo), SP500 (FRED)
 uv run python -m src.quality                          # structural checks, revisions, cross-source
 uv run python -m src.analog reconstruct               # recover the overlay's lag and offset
+uv run python -m src.similarity validate              # H1b.b validation, logged, first
+uv run python -m src.similarity H1                    # H1a, H1b.b, H1c table, logged
+uv run python -m src.similarity H1-blocks             # sensitivity, logged
+uv run python -m src.similarity plot                  # H1 figure (not a trial)
+uv run python -m src.forecast validate                # H2 pipeline on iid histories, logged, first
+uv run python -m src.forecast H2                      # the four H2 tests, logged
+uv run python -m src.forecast H2-sensitivity          # W, k, distance variants, logged
+uv run python -m src.forecast random-analogues        # exploratory diagnostic, logged
+uv run python -m src.analog status                    # H3 forward check, logged
 ```
 
 Heavy jobs run capped, so that a job that grows too large dies alone instead of pushing the system
@@ -38,6 +47,9 @@ systemd-run --user --scope -q -p MemoryMax=3G -p MemorySwapMax=0 \
 | `src/quality.py` | Structural data checks, revisions between snapshots, agreement with FRED |
 | `src/distance.py` | Shift-only distance between windows of log closes, query search, pairwise matrix, profile |
 | `src/analog.py` | The 1997-2002 analogue: overlay reconstruction and its forward test (H3) |
+| `src/similarity.py` | H1: nearest-twin rarity, synthetic-history null, table of analogues |
+| `src/forecast.py` | H2: walk-forward analogue forecasts, baselines B0 and B1, scoring |
+| `src/stats.py` | Stationary and circular block bootstraps, Benjamini-Hochberg |
 | `src/plots.py` | Figure style for the docs |
 | `src/registry.py` | Append-only `research/trials.jsonl` |
 | `tests/` | pytest |

@@ -34,7 +34,7 @@ no forecast of any kind had been computed on real data.
 
 ## H1: the present resembles a past window more closely than chance
 
-**Status:** pre-registered.
+**Status:** rejected, H1a and H1b.b (10 November 2026; [RESULTS.md](RESULTS.md)).
 
 **Query:** the W weeks ending at the freeze (2024-03-22 to 2026-11-06). **Observed statistic:** D*,
 the smallest distance from the query to any window ending at least W weeks before the freeze, so
@@ -98,7 +98,7 @@ episodes cannot support one.
 
 ## H2: analogues forecast next-year drawdowns better than simple baselines
 
-**Status:** pre-registered.
+**Status:** rejected, all four tests (10 November 2026; [RESULTS.md](RESULTS.md)).
 
 A single analogue cannot be validated on the history it was found in. Whether resemblance carries
 information at all can: by forecasting from analogues every week, with data available at the time,
@@ -148,7 +148,8 @@ and scoring the forecasts against what followed.
 
 ## H3: the 1997-2002 analogue holds (forward test)
 
-**Status:** pre-registered. Forward data starts with the week ending 2026-11-13.
+**Status:** running, not invalidated so far ([RESULTS.md](RESULTS.md)). Forward data starts with
+the week ending 2026-11-13.
 
 **Frozen reference** (`src.analog`, reconstruction of the visual overlay on data up to the freeze):
 

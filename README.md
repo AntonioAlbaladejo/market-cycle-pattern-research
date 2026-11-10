@@ -14,6 +14,12 @@ a week of October 2026's. This project asks three separate questions about that 
 3. **Does this analogue hold?** A forward test of the 1997-2002 path, with invalidation rules fixed
    before the data arrives.
 
+**Status (10 November 2026):** questions 1 and 2 are answered, and the answer is no
+([RESULTS.md](docs/RESULTS.md)). The present's closest twin is 2011-2014, not 1997-2000, and having
+a twin that close is ordinary. Across 3,437 weekly origins since 1960, forecasts from the closest
+past windows lose to an expanding mean and to a regression on volatility and the preceding move.
+Question 3 runs forward: the analogue is not invalidated so far.
+
 There is **no forecast and no recommendation** here. An analogue path is a scenario. A negative
 result is a result, and will be documented as such.
 
@@ -35,6 +41,18 @@ uv sync
 uv run python -m src.data download
 uv run python -m src.quality
 uv run python -m src.analog reconstruct
+```
+
+## Reproducing the tests
+
+Every run is appended to `research/trials.jsonl`. Validations run first.
+
+```bash
+uv run python -m src.similarity validate     # H1b.b on synthetic cases
+uv run python -m src.similarity H1           # H1a, H1b.b and the table of analogues
+uv run python -m src.forecast validate       # the H2 pipeline on histories without predictability
+uv run python -m src.forecast H2             # the four H2 tests and the descriptives
+uv run python -m src.analog status           # H3: the forward check, after a new download
 ```
 
 ## License
