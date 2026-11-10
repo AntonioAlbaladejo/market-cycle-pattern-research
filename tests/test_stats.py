@@ -57,3 +57,10 @@ def test_fdr():
     assert stats.fdr([0.01, 0.04, 0.02, 0.5]) == [True, False, True, False]
     assert stats.fdr([0.03, 0.035, 0.04, 0.045]) == [True] * 4  # step-up: the largest passes
     assert stats.fdr([0.2, 0.3]) == [False, False]
+
+
+def test_circular_indices_are_fixed_blocks():
+    idx = stats.circular_indices(100, 10, np.random.default_rng(0))
+    assert len(idx) == 100
+    for b in range(10):
+        assert np.all(np.diff(idx[b * 10 : b * 10 + 10]) % 100 == 1)

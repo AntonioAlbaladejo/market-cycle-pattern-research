@@ -1,0 +1,1 @@
+{"at": "2026-11-10T16:31:01+00:00", "kind": "validation", "hypothesis": "H1b", "config_hash": "90e5198f373a", "config": {"cases": 500, "planted": 100, "reps": 200, "seed": 0, "W": 138, "block": 52}, "code": "1658c99", "dirty": false, "results": {"null_rejection_rate": 0.008, "null_mean_p": 0.510995024875622, "planted_rejection_rate": 0.71, "passed": false}}

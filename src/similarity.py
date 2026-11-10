@@ -35,11 +35,16 @@ def outcomes(lc: np.ndarray, h: int) -> tuple[np.ndarray, np.ndarray]:
 
 
 def best_in_synthetic(
-    query: np.ndarray, returns: np.ndarray, reps: int, mean_block: float, seed: int
+    query: np.ndarray,
+    returns: np.ndarray,
+    reps: int,
+    block: float,
+    seed: int,
+    kind: str = "stationary",
 ) -> np.ndarray:
     """Smallest distance from `query` to any window of each of `reps` synthetic histories."""
     rng = np.random.default_rng(seed)
-    paths = (stats.synthetic_path(returns, mean_block, rng) for _ in range(reps))
+    paths = (stats.synthetic_path(returns, block, rng, kind) for _ in range(reps))
     return np.array([ds.to_query(p, query).min() for p in paths])
 
 
@@ -47,7 +52,15 @@ def h1b_p(observed: float, synthetic: np.ndarray) -> float:
     return float((1 + (synthetic <= observed).sum()) / (len(synthetic) + 1))
 
 
-def validate(cases: int = 500, planted: int = 100, reps: int = 200, seed: int = 0) -> dict:
+def validate(
+    cases: int = 500,
+    planted: int = 100,
+    reps: int = 200,
+    seed: int = 0,
+    kind: str = "stationary",
+    block: float = 52,
+    label: str = "H1b",
+) -> dict:
     """H1b where the null holds by construction, and with a near-copy of the query planted."""
     lc = data.log_close(data.weekly())
     r = np.diff(lc)
@@ -62,7 +75,8 @@ def validate(cases: int = 500, planted: int = 100, reps: int = 200, seed: int = 
             hist_r[at : at + W - 1] = np.diff(q) + rng.normal(0, 0.002, W - 1)
         hist = np.r_[0.0, np.cumsum(hist_r)]
         d = ds.to_query(hist, q).min()
-        return h1b_p(d, best_in_synthetic(q, hist_r, reps, 52, int(rng.integers(1 << 31))))
+        b_seed = int(rng.integers(1 << 31))
+        return h1b_p(d, best_in_synthetic(q, hist_r, reps, block, b_seed, kind))
 
     null = np.array([case(False) for _ in range(cases)])
     hit = np.array([case(True) for _ in range(planted)])
@@ -72,12 +86,8 @@ def validate(cases: int = 500, planted: int = 100, reps: int = 200, seed: int = 
         "planted_rejection_rate": float((hit < 0.05).mean()),
         "passed": bool(0.02 <= (null < 0.05).mean() <= 0.08 and (hit < 0.05).mean() >= 0.95),
     }
-    registry.log(
-        "validation",
-        "H1b",
-        {"cases": cases, "planted": planted, "reps": reps, "seed": seed, "W": W, "block": 52},
-        res,
-    )
+    config = {"cases": cases, "planted": planted, "reps": reps, "seed": seed, "W": W}
+    registry.log("validation", label, config | {"kind": kind, "block": block}, res)
     return res
 
 
@@ -119,7 +129,13 @@ def unconditional(lc: np.ndarray) -> pd.DataFrame:
     return pd.DataFrame(rows).T
 
 
-def run(reps: int = 2000, mean_block: float = 52, seed: int = 0, label: str = "H1") -> dict:
+def run(
+    reps: int = 2000,
+    block: float = 52,
+    seed: int = 0,
+    label: str = "H1",
+    kind: str = "stationary",
+) -> dict:
     w = data.weekly()
     lc = data.log_close(w)
     q = lc[-W:]
@@ -143,7 +159,7 @@ def run(reps: int = 2000, mean_block: float = 52, seed: int = 0, label: str = "H
         res["reference_distance"] = float(dist[pos])
         res["reference_rank_all_windows"] = int((dist < dist[pos]).sum() + 1)
 
-    synthetic = best_in_synthetic(q, np.diff(pool), reps, mean_block, seed)
+    synthetic = best_in_synthetic(q, np.diff(pool), reps, block, seed, kind)
     res["H1b_p"] = h1b_p(d_star, synthetic)
     res["synthetic_quantiles"] = {
         str(qq): float(np.quantile(synthetic, qq)) for qq in (0.01, 0.05, 0.25, 0.5)
@@ -154,7 +170,8 @@ def run(reps: int = 2000, mean_block: float = 52, seed: int = 0, label: str = "H
     registry.log(
         "test",
         label,
-        {"W": W, "reps": reps, "mean_block": mean_block, "seed": seed, "freeze": str(data.FREEZE)},
+        {"W": W, "reps": reps, "kind": kind, "block": block, "seed": seed}
+        | {"freeze": str(data.FREEZE)},
         res,
     )
     if label == "H1":
@@ -172,6 +189,9 @@ if __name__ == "__main__":
     cmd = sys.argv[1:]
     if cmd == ["validate"]:
         print(validate())
+    elif cmd[:1] == ["calibrate"]:  # synthetic data only: choose a null that passes validation
+        kind, block, cases, planted = cmd[1], float(cmd[2]), int(cmd[3]), int(cmd[4])
+        print(cmd, validate(cases, planted, kind=kind, block=block, label="H1b-calibration"))
     elif cmd == ["H1"]:
         res = run()
         for key in ("table", "unconditional"):
@@ -180,6 +200,6 @@ if __name__ == "__main__":
         print(res)
     elif cmd == ["H1-blocks"]:
         for b in (13, 156):
-            print(b, run(mean_block=b, label=f"H1b-block{b}"))
+            print(b, run(block=b, label=f"H1b-block{b}"))
     else:
         sys.exit("usage: python -m src.similarity validate | H1 | H1-blocks")

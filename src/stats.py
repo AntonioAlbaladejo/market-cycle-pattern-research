@@ -15,10 +15,25 @@ def stationary_indices(n: int, mean_block: float, rng: np.random.Generator) -> n
     return (origin[block_id] + offset) % n
 
 
-def synthetic_path(returns: np.ndarray, mean_block: float, rng: np.random.Generator) -> np.ndarray:
-    """A log-price path starting at 0 whose steps are a stationary bootstrap of `returns`."""
+def circular_indices(n: int, block: int, rng: np.random.Generator) -> np.ndarray:
+    """Circular block bootstrap: n indices in blocks of exactly `block` consecutive positions."""
+    starts = rng.integers(0, n, size=-(-n // block))
+    return ((starts[:, None] + np.arange(block)) % n).ravel()[:n]
+
+
+def synthetic_path(
+    returns: np.ndarray, block: float, rng: np.random.Generator, kind: str = "stationary"
+) -> np.ndarray:
+    """A log-price path starting at 0 whose steps are a block bootstrap of `returns`: stationary
+    (geometric blocks of mean `block`) or circular (fixed blocks of `block`)."""
     r = np.asarray(returns, float)
-    return np.r_[0.0, np.cumsum(r[stationary_indices(len(r), mean_block, rng)])]
+    if kind == "stationary":
+        idx = stationary_indices(len(r), block, rng)
+    elif kind == "circular":
+        idx = circular_indices(len(r), int(block), rng)
+    else:
+        raise ValueError(kind)
+    return np.r_[0.0, np.cumsum(r[idx])]
 
 
 def circular_block_means(
