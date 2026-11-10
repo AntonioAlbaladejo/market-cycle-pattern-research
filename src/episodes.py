@@ -43,9 +43,9 @@ RULE = Rule()
 def detect(c: np.ndarray, rule: Rule = RULE) -> pd.DataFrame:
     """Every week in the state, with the position of its low, the correction depth and the rally.
 
-    At week t, the low is the lowest close between t − lag_max and t − lag_min, and no close from
-    peak_lookback weeks before it up to t may be lower. The correction runs from the highest close
-    of the peak_lookback weeks before the low; the rally from the low to the highest close since.
+    At week t, the low is the lowest close between t − lag_max and t − lag_min. The correction runs
+    from the highest close of the peak_lookback weeks before the low, and no close from that peak
+    up to t may be lower than the low. The rally runs from the low to the highest close since.
     """
     c = np.asarray(c, float)
     rows = []
@@ -53,11 +53,13 @@ def detect(c: np.ndarray, rule: Rule = RULE) -> pd.DataFrame:
         seg = c[t - rule.lag_max : t - rule.lag_min + 1]
         low_at = t - rule.lag_max + int(seg.argmin())
         low = c[low_at]
-        # a genuine trough: no lower close from the peak lookback before it up to now, so that a
-        # window sliding up the rally after a deeper fall cannot pass a later point off as the low
-        if c[low_at - rule.peak_lookback : t + 1].min() < low:
+        before = c[low_at - rule.peak_lookback : low_at + 1]
+        peak_at = low_at - rule.peak_lookback + int(before.argmax())
+        # the trough of the correction: no lower close from its peak up to now, so that a window
+        # sliding up the rally after a deeper fall cannot pass a later point off as the low
+        if c[peak_at : t + 1].min() < low:
             continue
-        depth = 1 - low / c[low_at - rule.peak_lookback : low_at + 1].max()
+        depth = 1 - low / c[peak_at]
         if not rule.depth_min <= depth <= rule.depth_max:
             continue
         high = c[low_at : t + 1].max()

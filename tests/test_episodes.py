@@ -71,3 +71,12 @@ def test_spaced_draws():
     assert (np.diff(d, axis=1) >= 52).all()
     assert abs(d.mean() - 505) < 15  # symmetric over the range
     assert len({tuple(r) for r in d[:50]}) == 50  # not a fixed pattern
+
+
+def test_correction_inside_a_bull_market():
+    # rising from 50 to 100 over 300 weeks: the correction low (80) is above closes two years back
+    c = _path(0.20, 0.52)
+    c[:280] = np.linspace(50, 100, 280)
+    ev = E.detect(c)
+    assert not ev.empty and ev.iloc[0]["low_at"] == 300
+    assert ev.iloc[0]["depth"] == pytest.approx(0.20)
