@@ -15,7 +15,7 @@ percentages; R² is computed on log outcomes.
 | H2.1-dd, analogue vs regression, 52-week drawdown (primary) | R² = −0.113, p = 0.90 | **rejected** |
 | H2.0-ret, analogue vs expanding mean, 52-week return | R² = −0.303, p = 1.00 | **rejected** |
 | H2.1-ret, analogue vs regression, 52-week return | R² = −0.250, p = 0.99 | **rejected** |
-| H3, the 1997-2002 analogue, forward | no forward week has closed yet | **not invalidated so far** |
+| H3, the 1997-2002 analogue, forward | 1 forward week (to 2026-11-13), 3.2 % below the peak | **not invalidated so far** |
 | H4-dd, correction then rally, 52-week drawdown | mean −5.9 % vs −9.3 %, p = 0.73 | **rejected** (opposite sign) |
 | H4-ret, correction then rally, 52-week return | mean +5.2 % vs +7.6 %, p = 0.37 | **rejected** |
 
@@ -155,8 +155,10 @@ outlier, not the rule. Each method's historical error is larger than the differe
 
 ## H3: the 1997-2002 analogue holds (forward test)
 
-**Not invalidated so far.** No forward week has closed yet. At the freeze, the weekly close was
-4.2 % below the analogue path and 5.6 % below the peak weekly close of 7,811.54 (2026-10-09).
+**Not invalidated so far** (last check: the week ending 2026-11-13, one forward week). At the freeze,
+the weekly close was 4.2 % below the analogue path and 5.6 % below the peak weekly close of 7,811.54
+(2026-10-09). After the first forward week (+2.5 %) it was 0.3 % below the path, 3.2 % below the
+peak and 6.4 % short of I1. The registry holds every weekly check.
 
 | Rule | Threshold | Deadline |
 |---|---|---|
@@ -235,7 +237,8 @@ printed or logged; no result was seen. The table was fixed (`090be8b`) and the r
 5. **Does that information survive out-of-sample testing?** The evaluation was walk-forward, so
    out of sample by construction; there was nothing to survive.
 6. **How closely is the current market following the reference trajectory?** Closely so far:
-   4.2 % below the analogue path at the freeze; H3 not invalidated.
+   4.2 % below the analogue path at the freeze and 0.3 % below it on 2026-11-13; H3 not
+   invalidated.
 7. **What would invalidate the hypothesis?** A weekly close above 8,045.89 before mid-April 2029, or
    no weekly close 15 % below the running peak by mid-October 2027.
 8. **Does the feature the eye picks up, a ~20 % correction then a ~50 % rally, mean anything?** It
