@@ -255,3 +255,60 @@ weeks; so is the mean R_52.
 **Sensitivity (logged, descriptive):** depth 10-30 %; rally of at least 40 % and of at least 50 %;
 low 52-104 weeks back; and no condition on the correction (depth 0-100 %), which asks whether the
 correction adds anything to a large rally near its high.
+
+---
+
+## H5: forward, 1997-2000 tracks the present better than the two closer analogues
+
+**Status:** pre-registered on 11 December 2026. Forward test.
+
+**Motivation.** By full-path distance, 1997-2000 is only the third analogue of the present (H1c).
+By eye it looks closer: its correction and rally match the present's in timing and size (−17.9 %
+at week 51 of the window against −17.0 % at week 54), while 2011-2014 has a −9.8 % drawdown. H4
+showed that this kind of feature match does not, across history, come before deeper drawdowns. H5
+asks a narrower question: from the freeze on, which of the three continuations tracks the present
+best. It does not test predictive value (H2) and cannot establish it: it is one comparison.
+
+**What had been seen before registration.** The weekly closes of the five forward weeks up to
+2026-12-11 (H3 reports), and with them the log deviation of the present from the 1997-2002 path
+(−9.7 % in the last week) and the distance of the latest 138 weeks to it (0.0462, from 0.0455 at
+the freeze). The continuations of 2011-2014 and 2015-2018 after their windows, and the present's
+deviation from them, had not been computed.
+
+**Analogues,** the three closest of H1c, each with its lag fixed at the freeze (the number of weeks
+between the end of its window and the week ending 2026-11-06), never refit:
+
+| Analogue | Window | Distance at the freeze |
+|---|---|---|
+| A1 | 2011-10-28 → 2014-06-13 | 0.0389 |
+| A2 | 2015-09-04 → 2018-04-20 | 0.0428 |
+| A3 | 1997-09-12 → 2000-04-28 | 0.0455 |
+
+**Offset,** fixed at the freeze for each analogue: the mean of the present's log closes minus the
+analogue's over the 138 weeks of the window (the shift that minimises the distance). For A3 it is
+H3's offset. The **path** of an analogue is its weekly log closes, moved forward by its lag, plus
+its offset.
+
+**Measure.** For each analogue and each forward week s = 1…n, the log deviation e(s) of the
+present's weekly close from the analogue's path. The **tracking error** is the RMSE of e over the
+forward weeks, with no refitting of the offset: a continuation that drifts away is penalised.
+
+**Primary window:** the 52 weeks after the week ending 2026-12-11, the last week seen, through the
+week ending **2027-12-10**. The weeks already seen are excluded from the primary measure.
+
+**Outcome,** read only once, after the week ending 2027-12-10:
+
+- **H5 holds** if A3 has the lowest tracking error of the three.
+- **H5 fails** otherwise; the ranking of the three is reported in either case.
+
+With no information in any of them, A3 would be first one time in three. One forward comparison
+cannot tell a real advantage from that, and the result says nothing about how often such a visual
+match would recur.
+
+**Descriptive, weekly** (in the weekly report, not a test and not read as interim results): e(s)
+for each analogue, the tracking error so far, and the same from the freeze (all forward weeks,
+including the five already seen). Also descriptive at the end: the rank of A3 among the ten H1c
+analogues by the same measure (one in ten, with no information).
+
+**Data:** weekly closes of `^GSPC` through `weekly(forward=True)`, the H3 snapshots. A week with
+fewer than three trading days counts as in H3.
