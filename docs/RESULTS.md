@@ -168,7 +168,8 @@ peak and 6.4 % short of I1. The registry holds every weekly check.
 ![H3 status](figures/h3_status.png)
 
 `uv run python -m src.data download && uv run python -m src.analog status` updates the check. The
-weekly job `src.weekly` runs it from cron and writes a dated report.
+weekly job `src.weekly` runs it and writes a dated report, which also carries the descriptive
+tracking of H5; H5 itself is read once, after the week ending 2027-12-10.
 
 ---
 

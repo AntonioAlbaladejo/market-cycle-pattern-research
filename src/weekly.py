@@ -1,8 +1,11 @@
-"""Weekly H3 check, safe to run every hour from cron: it does nothing until a new week has closed.
+"""Weekly check of the forward tests (H3, H5), safe to run every hour: it does nothing until a new
+week has closed.
 
 Once the Friday close of a week has passed (16:00 New York) and no report exists for it, it takes a
-new snapshot, checks the data, evaluates H3 against the frozen rules, logs the check, and writes a
-dated report with its figure under reports/. A missed run is caught up by the next one.
+new snapshot, checks the data, evaluates H3 against the frozen rules, measures how closely each H5
+analogue has tracked the present (descriptive: H5 is read once, after its primary window), logs
+both, and writes a dated report with its figure under reports/. A missed run is caught up by the
+next one.
 
     uv run python -m src.weekly
 """
@@ -22,6 +25,16 @@ log = logging.getLogger(__name__)
 
 REPORTS = Path("reports")
 RETRY = pd.Timedelta(hours=6)  # Yahoo can publish a Friday late; ask again after this long
+
+# H5, frozen at pre-registration (HYPOTHESES.md §H5); never refit.
+# Window start and end, lag in weeks to the freeze, offset in log units
+H5_ANALOGUES = {
+    "A1": ("2011-10-28", "2014-06-13", 647, 1.411178),
+    "A2": ("2015-09-04", "2018-04-20", 446, 1.019348),
+    "A3": ("1997-09-12", "2000-04-28", analog.LAG, analog.OFFSET),
+}
+H5_LAST_SEEN = pd.Timestamp("2026-12-11")  # weeks up to here are outside the primary measure
+H5_END = pd.Timestamp("2027-12-10")
 
 
 def expected_week(now: pd.Timestamp) -> pd.Timestamp:
@@ -55,7 +68,71 @@ def _pct(x: float) -> str:
     return f"{x * 100:+.1f} %"
 
 
-def report(w: pd.DataFrame, res: dict, checks: dict, figure: Path) -> str:
+def h5_deviations(w: pd.DataFrame) -> pd.DataFrame:
+    """Log deviation of each forward weekly close from the path of each H5 analogue: its weekly log
+    closes moved forward by the frozen lag, plus the frozen offset."""
+    lc = pd.Series(data.log_close(w), index=w.index)
+    fwd = lc.loc[data.FREEZE + pd.Timedelta(days=1) :]
+    dev = {}
+    for name, (_, _, lag, offset) in H5_ANALOGUES.items():
+        path = lc.reindex(fwd.index - pd.Timedelta(weeks=lag)).to_numpy() + offset
+        if np.isnan(path).any():
+            raise ValueError(f"{name} has no weekly close for some forward week")
+        dev[name] = fwd - path
+    return pd.DataFrame(dev, index=fwd.index)
+
+
+def h5_status(w: pd.DataFrame) -> dict:
+    """Descriptive H5 tracking so far. It states no ranking and no outcome, on purpose."""
+    dev = h5_deviations(w)
+    primary = dev.loc[H5_LAST_SEEN + pd.Timedelta(days=1) : H5_END]
+
+    def rmse(e: pd.DataFrame) -> dict:
+        return {k: float(np.sqrt((e[k] ** 2).mean())) if len(e) else None for k in e}
+
+    return {
+        "descriptive": True,
+        "last_week": str(w.index[-1].date()),
+        "primary_weeks": len(primary),
+        "forward_weeks": len(dev),
+        "deviation_latest": {k: float(dev[k].iloc[-1]) if len(dev) else None for k in dev},
+        "tracking_error_primary": rmse(primary),
+        "tracking_error_from_freeze": rmse(dev),
+    }
+
+
+def h5_section(h5: dict) -> list[str]:
+    def num(x: float | None, spec: str) -> str:
+        return "n/a" if x is None else format(x, spec)
+
+    if pd.Timestamp(h5["last_week"]) < H5_END:
+        reading = f"The outcome is read once, after the week ending {H5_END.date()}."
+    else:
+        reading = "The primary window is complete: the outcome is read once, outside this report."
+    return [
+        "## H5: how closely each analogue tracks the present (descriptive)",
+        "",
+        f"**Not a result.** {reading} These figures do not say whether H5 holds.",
+        "",
+        "| Analogue | Deviation this week | "
+        f"Tracking error, primary window ({h5['primary_weeks']} of 52 weeks) | "
+        f"Tracking error since the freeze ({h5['forward_weeks']} weeks) |",
+        "|---|---|---|---|",
+        *[
+            f"| {name} ({start} → {end}) | {num(h5['deviation_latest'][name], '+.4f')} | "
+            f"{num(h5['tracking_error_primary'][name], '.4f')} | "
+            f"{num(h5['tracking_error_from_freeze'][name], '.4f')} |"
+            for name, (start, end, _, _) in H5_ANALOGUES.items()
+        ],
+        "",
+        "Log units: the present's weekly close minus the analogue's path, with the lag and offset "
+        "fixed at the freeze; the tracking error is the RMSE over the weeks counted. The primary "
+        f"window starts after the week ending {H5_LAST_SEEN.date()}.",
+        "",
+    ]
+
+
+def report(w: pd.DataFrame, res: dict, h5: dict, checks: dict, figure: Path) -> str:
     c = w["close"]
     week = c.index[-1]
     path = analog.analogue_path(w, analog.LAG, analog.OFFSET)
@@ -65,7 +142,9 @@ def report(w: pd.DataFrame, res: dict, checks: dict, figure: Path) -> str:
     ahead = analog.mapped_pivots(w, analog.LAG, analog.OFFSET)
     ahead = ahead[pd.to_datetime(ahead["maps_to_week"]) > week].head(3)
     lines = [
-        f"# H3 weekly check: week ending {week.date()}",
+        f"# Weekly check: week ending {week.date()}",
+        "",
+        "## H3: the 1997-2002 analogue holds",
         "",
         f"**Outcome: {res['outcome']}.** Forward weeks since the freeze: {res['forward_weeks']}.",
         "",
@@ -90,14 +169,15 @@ def report(w: pd.DataFrame, res: dict, checks: dict, figure: Path) -> str:
             for name, r in ahead.iterrows()
         ],
         "",
+        f"![H3 status]({figure.name})",
+        "",
+        *h5_section(h5),
         "## Data checks",
         "",
         f"- Snapshot: {checks['snapshot']}",
         f"- Closes up to the freeze changed since the first snapshot: {checks['revisions']}",
         f"- FRED agreement: {checks['fred']}",
         f"- Weeks after the freeze with fewer than 3 trading days: {checks['short_weeks']}",
-        "",
-        f"![H3 status]({figure.name})",
         "",
     ]
     return "\n".join(lines)
@@ -125,6 +205,7 @@ def run(now: pd.Timestamp | None = None) -> Path | None:
     w = w.loc[:week]
 
     res = analog.status(w)
+    h5 = h5_status(w)
     d = data.daily()
     revisions = quality.revisions()
     fred = quality.fred_check(d)
@@ -137,10 +218,12 @@ def run(now: pd.Timestamp | None = None) -> Path | None:
         f"over {fred.get('common_days', 0)} days",
         "short_weeks": int((fwd["days"] < 3).sum()),
     }
-    registry.log("forward", "H3", {"snapshot": d.attrs["snapshot"], "week": str(week.date())}, res)
+    config = {"snapshot": d.attrs["snapshot"], "week": str(week.date())}
+    registry.log("forward", "H3", config, res)
+    registry.log("forward", "H5", config, h5)
     figure = REPORTS / f"{week.date()}.png"
     analog.plot_status(w, res, figure)
-    out.write_text(report(w, res, checks, figure))
+    out.write_text(report(w, res, h5, checks, figure))
     log.info("wrote %s: %s", out, res["outcome"])
     notify(
         "S&P 500 analogue (H3)",

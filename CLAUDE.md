@@ -60,7 +60,7 @@ systemd-run --user --scope -q -p MemoryMax=3G -p MemorySwapMax=0 \
 | `src/forecast.py` | H2: walk-forward analogue forecasts, baselines B0 and B1, scoring |
 | `src/stats.py` | Stationary and circular block bootstraps, Benjamini-Hochberg |
 | `src/episodes.py` | H4: correction-then-rally episodes, random spaced-week null, episode table |
-| `src/weekly.py` | Idempotent weekly H3 job for cron: snapshot, checks, status, dated report |
+| `src/weekly.py` | Idempotent weekly job: snapshot, checks, H3 status, descriptive H5 tracking, dated report |
 | `src/page.py` | Exports the data drawn by the review page |
 | `src/plots.py` | Figure style for the docs |
 | `src/registry.py` | Append-only `research/trials.jsonl` |
