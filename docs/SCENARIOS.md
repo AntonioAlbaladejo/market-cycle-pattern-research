@@ -23,8 +23,9 @@ uv run python -m src.scenarios            # these tables and the figure, logged
 - **After weeks with a volatility like the present's,** deep falls were less frequent (9 % against 16 %
   over 12 months, 12 % against 23 % over 24), but the intervals overlap and the difference has not been
   tested. It must not be read as a lower risk today.
-- **The closest past windows add nothing that has been shown to inform.** They span about the same
-  range as any ten periods could, and the tests that asked whether they predict were rejected.
+- **The closest past windows add nothing that has been shown to inform.** After 12
+  months they range from −17 % to +48 %, wider than the middle 80 % of the whole history, and the tests
+  that asked whether they predict were rejected.
 
 ## Definitions
 
