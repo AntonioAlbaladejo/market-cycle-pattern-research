@@ -125,5 +125,6 @@ def test_run_reports_and_logs_h3_and_h5(tmp_path, monkeypatch):
     monkeypatch.setattr(analog, "plot_status", lambda *a: None)
     monkeypatch.setattr(weekly, "notify", lambda *a, **k: None)
     text = weekly.run(ny("2026-12-19 10:00")).read_text()
+    assert "analogue holds" not in text
     assert text.index("## H3") < text.index("## H5") < text.index("## Data checks")
     assert [r["hypothesis"] for r in registry.records()] == ["H3", "H5"]

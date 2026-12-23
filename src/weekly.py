@@ -144,7 +144,7 @@ def report(w: pd.DataFrame, res: dict, h5: dict, checks: dict, figure: Path) -> 
     lines = [
         f"# Weekly check: week ending {week.date()}",
         "",
-        "## H3: the 1997-2002 analogue holds",
+        "## H3: does the 1997-2002 analogue hold? (forward test)",
         "",
         f"**Outcome: {res['outcome']}.** Forward weeks since the freeze: {res['forward_weeks']}.",
         "",
