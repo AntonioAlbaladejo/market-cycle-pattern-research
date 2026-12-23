@@ -33,6 +33,8 @@ uv run python -m src.episodes count                   # H4 structural count and 
 uv run python -m src.episodes validate                # H4 validation, logged, first
 uv run python -m src.episodes H4                      # H4 tests and episode table, logged
 uv run python -m src.episodes H4-sensitivity          # H4 threshold variants, logged
+uv run python -m src.scenarios validate               # coverage of the scenario intervals, logged
+uv run python -m src.scenarios                        # descriptive scenarios to the freeze, logged
 uv run python -m src.weekly                           # idempotent weekly job (cron, hourly at :17)
 uv run python -m src.page                             # page/data.json for the review page (local)
 ```
@@ -60,6 +62,7 @@ systemd-run --user --scope -q -p MemoryMax=3G -p MemorySwapMax=0 \
 | `src/forecast.py` | H2: walk-forward analogue forecasts, baselines B0 and B1, scoring |
 | `src/stats.py` | Stationary and circular block bootstraps, Benjamini-Hochberg |
 | `src/episodes.py` | H4: correction-then-rally episodes, random spaced-week null, episode table |
+| `src/scenarios.py` | Descriptive scenarios at 13, 52 and 104 weeks; not a forecast (docs/SCENARIOS.md) |
 | `src/weekly.py` | Idempotent weekly job: snapshot, checks, H3 status, descriptive H5 tracking, dated report |
 | `src/page.py` | Exports the data drawn by the review page |
 | `src/plots.py` | Figure style for the docs |

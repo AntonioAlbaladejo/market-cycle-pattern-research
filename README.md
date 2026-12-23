@@ -33,6 +33,9 @@ result is a result, and will be documented as such.
 - [docs/HYPOTHESES.md](docs/HYPOTHESES.md): pre-registered hypotheses
 - [docs/DATA.md](docs/DATA.md): sources, weekly bars, quality and limitations
 - [docs/RESULTS.md](docs/RESULTS.md): the outcome of each pre-registered test
+- [docs/SCENARIOS.md](docs/SCENARIOS.md): what followed in the past over 13, 52 and 104 weeks, and the
+  levels that rule each scenario out (descriptive, not a forecast)
+- [docs/PROPOSALS.md](docs/PROPOSALS.md): drafts of further tests, neither registered nor run
 
 ## Getting the data
 
@@ -55,6 +58,7 @@ uv run python -m src.similarity H1           # H1a, H1b.b and the table of analo
 uv run python -m src.forecast validate       # the H2 pipeline on histories without predictability
 uv run python -m src.forecast H2             # the four H2 tests and the descriptives
 uv run python -m src.analog status           # H3: the forward check, after a new download
+uv run python -m src.scenarios               # descriptive scenarios with data to the freeze
 ```
 
 ## Weekly forward check
