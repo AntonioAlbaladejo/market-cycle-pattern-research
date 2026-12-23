@@ -197,13 +197,13 @@ def validate(histories: int = 200, reps: int = 400, seed: int = 0) -> dict:
 
 
 def _pct(x: float, digits: int = 1) -> str:
-    return f"{100 * x:+.{digits}f} %"
+    return f"{round(100 * x, digits) + 0.0:+.{digits}f} %"
 
 
 def _range(s: dict, log_units: bool = True) -> str:
     if log_units:
         v, a, b = (np.expm1(s[k]) for k in ("value", "low", "high"))
-        return f"{_pct(v)} [{100 * a:+.0f}, {100 * b:+.0f}]"
+        return f"{_pct(v)} [{_pct(a, 0)[:-2]}, {_pct(b, 0)[:-2]}]"
     return f"{100 * s['value']:.0f} % [{100 * s['low']:.0f}, {100 * s['high']:.0f}]"
 
 
@@ -270,7 +270,7 @@ def text(res: dict) -> str:
         "",
         f"**Rejected as evidence.** H1: the resemblance is ordinary (pi = {v['H1']['H1a']:.2f}, "
         f"p = {v['H1']['H1b.b']:.2f}). H2: forecasts from the closest windows lose to the "
-        f"historical mean (R2 below). H4: a correction and a rally do not come before deeper "
+        f"historical mean (R2 below). H4: no sign that a correction and a rally come before deeper "
         f"drawdowns (p = {v['H4']['dd']:.2f} and {v['H4']['ret']:.2f}).",
         "",
         "| Weeks | Outcome | Lowest | Median | Highest | Every week, P10 to P90 | "
@@ -349,7 +349,7 @@ def plot(res: dict) -> None:
                 markeredgecolor=plots.SURFACE,
                 markeredgewidth=1,
                 markersize=7,
-                label="ten closest windows (no predictive value: H2)" if i == 0 else None,
+                label="ten closest windows (no information found: H2)" if i == 0 else None,
             )
         ax.xaxis.set_major_formatter(lambda x, _: f"{x:+.0f} %" if x else "0 %")
         ax.set_title(title, loc="left", fontsize=10, color=plots.INK)
