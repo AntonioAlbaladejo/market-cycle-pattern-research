@@ -312,3 +312,84 @@ analogues by the same measure (one in ten, with no information).
 
 **Data:** weekly closes of `^GSPC` through `weekly(forward=True)`, the H3 snapshots. A week with
 fewer than three trading days counts as in H3.
+
+---
+
+## H6 and H7: common design
+
+**Registered** on 23 December 2026, before any of their code was written. The design is that of the
+drafts reviewed in PROPOSALS.md (`afc8fef`), unchanged; what the drafts left open is fixed below.
+
+**Motivation.** [SCENARIOS.md](SCENARIOS.md) counts how often each scenario occurred. To call a
+frequency conditioned on the present state a *probability*, the condition must first be shown to
+improve forecasts made at the time.
+
+- **Outcome:** the scenario at horizon h, one of three ordered classes by DD_h in simple terms:
+  shallow (above −10 %), correction (−10 % to above −20 %), deep (−20 % or lower).
+- **Origins:** every week from 1960-01-01 to the last one whose outcome is known at the freeze:
+  2026-08-07 for h = 13, 2025-11-07 for h = 52 and 2024-11-08 for h = 104.
+- **Forecast at week t:** the share of each class among the eligible weeks e (e + h ≤ t) that meet
+  the condition. **Baseline F0:** the same over every eligible week.
+- **Score:** the ranked probability score (RPS), the sum of the squared errors of the two cumulative
+  probabilities. **Statistic:** skill = 1 − mean RPS of the forecast / mean RPS of F0.
+- **Inference:** circular block bootstrap of the per-origin differences, blocks of 2h weeks, 10,000
+  resamples, one-sided centred p-value; 95 % interval for the skill.
+- **Family:** the six tests of H6 and H7 together, Benjamini-Hochberg at q = 0.05.
+- **Criterion:** a test is confirmed if it survives the correction within the family and its skill is
+  positive in at least 5 of the 7 decades of origins (1960s to 2020s). Otherwise, rejected.
+- **Consequence:** a confirmed condition may give probabilities in SCENARIOS.md, at that horizon only,
+  always next to F0. A rejected one is shown as rejected.
+- **Checks before the run:** a future-invariance test; at most 10 % rejections in 100 histories drawn
+  independently from the real weekly returns; and the power gate below.
+- **Power gate:** on 100 synthetic histories with the planted effect stated in each entry, the
+  52-week test must reject in at least 80 %. If it does not, the test cannot answer the question and
+  the hypothesis is not run, at any horizon. H2 could detect only an R² of about 0.13 (13 weeks) to
+  0.30 (104 weeks), so this gate may well fail.
+
+**Details the drafts left open,** fixed here before any run:
+
+- **Rejection in the checks** means a one-sided p-value below 0.05, before the family correction and
+  without the decades condition. The limit of 10 % applies to each of the six tests separately; a
+  test that exceeds it is not run.
+- **Family size:** always six. A test that is not run counts in the correction as p = 1.
+- **Differences:** RPS of F0 minus RPS of the forecast, positive when the condition helps. For the
+  interval of the skill, numerator and denominator are resampled together, as in H2.
+- **Eligible weeks without a defined condition** (the first weeks of the series) count in F0 only.
+- **Synthetic histories** have the real length and the same origins. Those with a planted effect are
+  built from weekly log returns: a mean plus a shock drawn with replacement from the real weekly log
+  returns up to the freeze, after removing their mean.
+
+---
+
+## H6: trailing volatility improves the scenario frequencies
+
+**Status:** pre-registered on 23 December 2026. Not run.
+
+- **Condition:** the trailing 52-week volatility of weekly log returns at e ranks within the 20 % of
+  eligible weeks closest in rank to that of week t, ranks computed only on weeks up to t. Weeks tied
+  at the edge of the 20 % are all included.
+- **Tests:** h = 13, 52 and 104.
+- **Planted effect:** weekly volatility switches between 1.2 % and 3.5 %, with a mean stay of 104
+  weeks in each state and the same mean return. The shocks are rescaled to the volatility of the
+  state, the mean is that of the real weekly log returns, the state changes each week with
+  probability 1/104, and the first state is drawn with equal probability.
+- **Already seen:** in the whole history, weeks with a volatility like the present's were followed by
+  fewer deep declines (SCENARIOS.md), an in-sample look at one volatility level. H2's regression, which
+  includes this volatility, had almost the same 52-week drawdown error as the mean (RMSE 0.122 against
+  0.123).
+
+---
+
+## H7: the market phase improves the scenario frequencies
+
+**Status:** pre-registered on 23 December 2026. Not run.
+
+- **Condition:** same phase as week t. The phase is *up* if the weekly close is above the mean of
+  the last 40 weekly closes, that of the week included, and *down* otherwise. One definition, with no
+  variants.
+- **Tests:** h = 13, 52 and 104.
+- **Planted effect:** the mean weekly return is +0.3 % in the up phase and −0.1 % in the down phase.
+  The phase at the close of each week, computed on the synthetic history itself, sets the mean of the
+  next week's return; the first 40 weeks use the up mean. The shocks are not rescaled.
+- **Already seen:** no table by phase has been computed here, but trend rules of this kind are widely
+  published on this same series, so a positive result would not be independent evidence.
