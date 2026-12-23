@@ -1,6 +1,6 @@
 # Proposed tests
 
-**Date:** 23 December 2026. Nothing on this page is registered, and nothing on it has been run. An
+**Date:** 23 December 2026. The drafts kept here, H8 and H9, are neither registered nor run. An
 approved draft moves to [HYPOTHESES.md](HYPOTHESES.md) in a commit of its own before any test runs.
 
 | Draft | Condition | Decision |
