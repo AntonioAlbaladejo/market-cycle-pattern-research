@@ -1,6 +1,6 @@
 # Results
 
-**Date:** 10 November 2026. Weekly closes frozen at the week ending 2026-11-06. Every run is in
+**Date:** 10 November 2026; H6 and H7 added on 23 December 2026. Weekly closes frozen at the week ending 2026-11-06. Every run is in
 [`research/trials.jsonl`](../research/trials.jsonl). Returns and drawdowns are shown as simple
 percentages; R² is computed on log outcomes.
 
@@ -18,6 +18,8 @@ percentages; R² is computed on log outcomes.
 | H3, the 1997-2002 analogue, forward | 1 forward week (to 2026-11-13), 3.2 % below the peak | **not invalidated so far** |
 | H4-dd, correction then rally, 52-week drawdown | mean −5.9 % vs −9.3 %, p = 0.73 | **rejected** (opposite sign) |
 | H4-ret, correction then rally, 52-week return | mean +5.2 % vs +7.6 %, p = 0.37 | **rejected** |
+| H6, volatility improves the scenario frequencies (3 tests) | power 9 % at 52 weeks, 80 % required | **not run**: failed the power gate |
+| H7, market phase improves the scenario frequencies (3 tests) | power 14 % at 52 weeks, 80 % required | **not run**: failed the power gate |
 
 The resemblance between the present and 1997-2000 is real but **not unusual**: the present has a
 closer twin in 2011-2014, and windows that close to some other window are the norm in this series.
@@ -219,6 +221,41 @@ year's drawdown has been milder than average, which fits trend persistence rathe
 
 **Provenance:** the first H4 run stopped while building the episode table, before anything was
 printed or logged; no result was seen. The table was fixed (`090be8b`) and the run repeated.
+
+---
+
+## H6 and H7: volatility or market phase improve the scenario frequencies
+
+**Not run, at any horizon** (23 December 2026). Both failed the power gate registered before any code
+was written: on histories with a planted effect, the 52-week test had to reject in at least 80 %. No
+skill on the real series has been computed, and the six tests of the family count as p = 1.
+
+Share of 100 synthetic histories in which each test rejected at 5 %:
+
+| Condition | Weeks | No effect (at most 10 %) | Planted effect (52 weeks: at least 80 %) | Mean skill, planted |
+|---|---|---|---|---|
+| H6, volatility | 13 | 0 % | 59 % | +3.1 % |
+| H6, volatility | 52 | 0 % | **9 %** | +1.6 % |
+| H6, volatility | 104 | 0 % | 4 % | -0.8 % |
+| H7, market phase | 13 | 0 % | 10 % | +0.6 % |
+| H7, market phase | 52 | 0 % | **14 %** | +1.5 % |
+| H7, market phase | 104 | 1 % | 7 % | +1.0 % |
+
+- **What it means:** the design cannot tell whether these conditions help. That is not evidence that
+  they do not: at 52 weeks, an effect as large as the planted one would be missed about nine times in
+  ten.
+- **The gate is not a close call.** With 100 histories, the standard error of a power of 9-14 % is
+  about 3 points.
+- **Why the power is low:** the planted effects improve the 52-week score by only about 1.5 % on
+  average, which is small against the uncertainty left by overlapping outcomes. The tests are also
+  conservative: without an effect they almost never reject, because splitting the history leaves
+  fewer weeks behind each frequency and the conditional forecast starts at a disadvantage.
+- **H6 at 13 weeks** detected its planted effect in 59 % of histories. It is not run either: the gate
+  is the 52-week test and applies to every horizon.
+- **Consequence:** no conditional probabilities in [SCENARIOS.md](SCENARIOS.md).
+- **Data:** the checks and the scenario tables use the snapshot taken at the freeze. Later snapshots
+  lack the first weeks of the series ([DATA.md](DATA.md) §2); this was found and fixed before the
+  checks ran.
 
 ---
 

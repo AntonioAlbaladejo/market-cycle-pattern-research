@@ -363,7 +363,8 @@ improve forecasts made at the time.
 
 ## H6: trailing volatility improves the scenario frequencies
 
-**Status:** pre-registered on 23 December 2026. Not run.
+**Status:** not run, at any horizon (23 December 2026): failed the power gate, 9 % against the
+required 80 % ([RESULTS.md](RESULTS.md)).
 
 - **Condition:** the trailing 52-week volatility of weekly log returns at e ranks within the 20 % of
   eligible weeks closest in rank to that of week t, ranks computed only on weeks up to t. Weeks tied
@@ -382,7 +383,8 @@ improve forecasts made at the time.
 
 ## H7: the market phase improves the scenario frequencies
 
-**Status:** pre-registered on 23 December 2026. Not run.
+**Status:** not run, at any horizon (23 December 2026): failed the power gate, 14 % against the
+required 80 % ([RESULTS.md](RESULTS.md)).
 
 - **Condition:** same phase as week t. The phase is *up* if the weekly close is above the mean of
   the last 40 weekly closes, that of the week included, and *down* otherwise. One definition, with no

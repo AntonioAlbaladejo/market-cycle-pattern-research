@@ -5,17 +5,18 @@ approved draft moves to [HYPOTHESES.md](HYPOTHESES.md) in a commit of its own be
 
 | Draft | Condition | Decision |
 |---|---|---|
-| H6 | trailing volatility | approved and pre-registered in [HYPOTHESES.md](HYPOTHESES.md) |
-| H7 | market phase | approved and pre-registered in [HYPOTHESES.md](HYPOTHESES.md) |
-| H8 | valuation (CAPE) | deferred until H6 and H7 have been read |
+| H6 | trailing volatility | pre-registered; not run, failed the power gate ([RESULTS.md](RESULTS.md)) |
+| H7 | market phase | pre-registered; not run, failed the power gate ([RESULTS.md](RESULTS.md)) |
+| H8 | valuation (CAPE) | deferred; decision pending now that H6 and H7 have been closed |
 | H9 | similarity across time scales | discarded without being run |
 
 The drafts below use the common design registered with H6 and H7, except where they say otherwise.
 
 ## H8: valuation (CAPE) improves the scenario frequencies
 
-**Status:** deferred until H6 and H7 have been read. It needs new data and has the least independent
-evidence. Neither registered nor run.
+**Status:** deferred, neither registered nor run. It was waiting for H6 and H7, which failed the power
+gate with 9 % and 14 %. H8 needs new data and has the least independent evidence of the three, so the
+same gate would probably stop it too.
 
 - **Condition:** as in H6, with the cyclically adjusted price-earnings ratio in place of volatility.
 - **Tests:** h = 52 and 104, a family of their own.

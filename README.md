@@ -22,6 +22,11 @@ The salient feature, a ~20 % correction followed by a ~50 % rally near its high,
 times before with an outcome; one came before a bear market, and next-year drawdowns after it were
 milder than average. Question 3 runs forward: the analogue is not invalidated so far.
 
+**Added on 23 December 2026:** trailing volatility and the market phase were considered as conditions
+that could turn the scenario frequencies into probabilities. Neither test was run, because the checks
+showed that they would detect the planted effects only 9 % and 14 % of the time. The scenarios
+therefore carry no conditional probabilities.
+
 There is **no forecast and no recommendation** here. An analogue path is a scenario. A negative
 result is a result, and will be documented as such.
 
@@ -57,6 +62,7 @@ uv run python -m src.similarity validate     # H1b.b on synthetic cases
 uv run python -m src.similarity H1           # H1a, H1b.b and the table of analogues
 uv run python -m src.forecast validate       # the H2 pipeline on histories without predictability
 uv run python -m src.forecast H2             # the four H2 tests and the descriptives
+uv run python -m src.conditional validate H6 # H6 checks and power gate (H7 likewise); both failed it
 uv run python -m src.analog status           # H3: the forward check, after a new download
 uv run python -m src.scenarios               # descriptive scenarios with data to the freeze
 ```
