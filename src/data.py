@@ -110,7 +110,12 @@ def to_weekly(d: pd.DataFrame) -> pd.DataFrame:
 
 
 def weekly(forward: bool = False, snapshot: Path | None = None) -> pd.DataFrame:
-    """Weekly closes up to FREEZE. Only pre-registered forward tests may pass forward=True."""
+    """Weekly closes up to FREEZE. Only pre-registered forward tests may pass forward=True.
+
+    Historical tests read the first snapshot, the one taken at the freeze: later ones may lose
+    weeks at the start, because the provider trims old history. Forward tests read the latest."""
+    if not forward and snapshot is None and snapshots():
+        snapshot = snapshots()[0]
     w = to_weekly(daily(snapshot=snapshot))
     if not forward:
         if w.index[-1] < FREEZE:

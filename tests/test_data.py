@@ -47,3 +47,16 @@ def test_research_loader_refuses_a_snapshot_before_freeze(monkeypatch):
     monkeypatch.setattr(data, "daily", lambda snapshot=None: _daily(days, "2026-11-20 00:00"))
     with pytest.raises(ValueError):
         data.weekly()
+
+
+def test_historical_tests_read_the_first_snapshot(monkeypatch):
+    starts = {"first": "2026-09-01", "latest": "2026-10-01"}
+    monkeypatch.setattr(data, "snapshots", lambda name="gspc": list(starts))
+
+    def daily(snapshot=None):
+        days = pd.bdate_range(starts[snapshot or "latest"], "2026-11-13")
+        return _daily(days, "2026-11-20 00:00")
+
+    monkeypatch.setattr(data, "daily", daily)
+    assert data.weekly().index[0] == pd.Timestamp("2026-09-04")
+    assert data.weekly(forward=True).index[0] == pd.Timestamp("2026-10-02")

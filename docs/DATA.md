@@ -35,7 +35,10 @@ freeze and reports any change.
   serves the current day as a partial intraday bar, so a week in progress is never a bar.
 - Research tests use log closes. Highs and lows are kept for display only (§3).
 - **Freeze:** week ending 2026-11-06, the last complete week before pre-registration. 5,158 weekly
-  bars, 1927-12-30 → 2026-11-06.
+  bars, 1927-12-30 → 2026-11-06. Historical tests read the snapshot taken at the freeze
+  (2026-11-10). Since December 2026 the provider trims the start of the series: the snapshots of
+  2026-12-11 and 2026-12-19 lack its first one and two weeks. Their remaining closes up to the
+  freeze are identical.
 
 ## 3. Quality
 
