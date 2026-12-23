@@ -126,5 +126,5 @@ prove that analogues carry no information, only that none was found.
 ## What is missing
 
 Turning the conditioned column into probabilities requires showing first that the condition improves
-forecasts made at the time. The tests are drafted in [PROPOSALS.md](PROPOSALS.md), not registered and
-not run.
+forecasts made at the time. The tests, H6 (volatility) and H7 (market phase), are pre-registered in
+[HYPOTHESES.md](HYPOTHESES.md) and have not been run.

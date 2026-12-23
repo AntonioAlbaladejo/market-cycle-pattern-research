@@ -35,7 +35,7 @@ result is a result, and will be documented as such.
 - [docs/RESULTS.md](docs/RESULTS.md): the outcome of each pre-registered test
 - [docs/SCENARIOS.md](docs/SCENARIOS.md): what followed in the past over 13, 52 and 104 weeks, and the
   levels that rule each scenario out (descriptive, not a forecast)
-- [docs/PROPOSALS.md](docs/PROPOSALS.md): drafts of further tests, neither registered nor run
+- [docs/PROPOSALS.md](docs/PROPOSALS.md): further tests considered, and what was decided on each
 
 ## Getting the data
 
